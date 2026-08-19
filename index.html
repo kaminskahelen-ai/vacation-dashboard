@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vacation">
+<meta name="theme-color" content="#1F3864">
+<title>Vacation Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F4F8;min-height:100vh;padding-bottom:2rem}
+header{background:#1F3864;color:#fff;padding:1.2rem 1rem 1rem;position:sticky;top:0;z-index:10}
+header h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+header p{font-size:12px;opacity:.7;margin-top:2px}
+.content{padding:1rem}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.card{border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.card-label{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.75;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.card-num{font-size:28px;font-weight:700;line-height:1;margin-bottom:3px}
+.card-sub{font-size:11px;opacity:.7;line-height:1.3}
+.card.blue{background:#DEEAF1;color:#0C447C}
+.card.red{background:#FCE4D6;color:#C00000}
+.card.green{background:#E2EFDA;color:#375623}
+.card.yellow{background:#FFF2CC;color:#7F6000}
+.bar-section{background:#fff;border-radius:16px;padding:14px;margin-bottom:1rem}
+.bar-section h3{font-size:13px;font-weight:600;color:#1F3864;margin-bottom:10px}
+.bar-track{height:14px;border-radius:99px;overflow:hidden;display:flex;background:#eee;margin-bottom:10px}
+.bar-seg{height:100%;transition:all .3s}
+.tooltip-box{background:#1F3864;color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;margin-top:8px;display:none;line-height:1.5}
+.tooltip-box.show{display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.remain-box{background:#E2EFDA;border-radius:12px;padding:10px 12px;margin-top:10px;border-left:4px solid #375623}
+.remain-box p{font-size:13px;font-weight:600;color:#375623}
+.remain-box span{font-size:11px;color:#5a7a4a}
+.planner-section{background:#fff;border-radius:16px;padding:14px;margin-bottom:1rem}
+.planner-section h3{font-size:13px;font-weight:600;color:#1F3864;margin-bottom:12px}
+.input-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.input-row label{font-size:12px;color:#555;white-space:nowrap}
+input[type=date]{flex:1;height:38px;border-radius:10px;border:1.5px solid #CBD5E0;padding:0 10px;font-size:13px;background:#F7FAFC;color:#1A202C;-webkit-appearance:none}
+.btn{width:100%;height:42px;border-radius:12px;border:none;background:#1F3864;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{opacity:.85;transform:scale(.98)}
+.result-box{background:#EBF8FF;border-radius:12px;padding:12px 14px;margin-top:10px;border-left:4px solid #185FA5;display:none}
+.result-box .big{font-size:22px;font-weight:700;color:#185FA5}
+.result-box .sub{font-size:11px;color:#555;margin-top:3px}
+.settings-section{background:#fff;border-radius:16px;padding:14px;margin-bottom:1rem}
+.settings-section h3{font-size:13px;font-weight:600;color:#1F3864;margin-bottom:10px}
+.field-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.field-row label{font-size:12px;color:#555;flex:1}
+.field-row input{width:80px;height:34px;border-radius:8px;border:1.5px solid #CBD5E0;padding:0 8px;font-size:13px;text-align:center;background:#F7FAFC}
+.save-btn{width:100%;height:38px;border-radius:10px;border:1.5px solid #1F3864;background:#fff;color:#1F3864;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px}
+.save-btn:active{background:#F0F4F8}
+.saved-msg{font-size:11px;color:#375623;text-align:center;margin-top:6px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vacation Dashboard</h1>
+  <p id="today-hdr"></p>
+</header>
+<div class="content">
+
+  <div class="cards">
+    <div class="card blue">
+      <div class="card-label">Accrued</div>
+      <div class="card-num" id="c-acc-d">—</div>
+      <div class="card-sub" id="c-acc-h">days</div>
+    </div>
+    <div class="card red">
+      <div class="card-label">Used</div>
+      <div class="card-num" id="c-used-d">—</div>
+      <div class="card-sub" id="c-used-h">days</div>
+    </div>
+    <div class="card green">
+      <div class="card-label">Available now</div>
+      <div class="card-num" id="c-avail-d">—</div>
+      <div class="card-sub" id="c-avail-h">days</div>
+    </div>
+    <div class="card yellow">
+      <div class="card-label">Planned</div>
+      <div class="card-num" id="c-plan-d">—</div>
+      <div class="card-sub" id="c-plan-h">days</div>
+    </div>
+  </div>
+
+  <div class="bar-section">
+    <h3>Leave balance overview</h3>
+    <div class="bar-track" id="bar-track">
+      <div class="bar-seg" id="seg-used" style="background:#E06666"></div>
+      <div class="bar-seg" id="seg-plan" style="background:#FFD966"></div>
+      <div class="bar-seg" id="seg-free" style="background:#93C47D"></div>
+    </div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#E06666"></div>Used</div>
+      <div class="leg"><div class="leg-dot" style="background:#FFD966"></div>Planned</div>
+      <div class="leg"><div class="leg-dot" style="background:#93C47D"></div>Available</div>
+    </div>
+    <div class="remain-box" id="remain-box">
+      <p id="remain-text">—</p>
+      <span>after all planned leave</span>
+    </div>
+  </div>
+
+  <div class="planner-section">
+    <h3>Future balance planner</h3>
+    <div class="input-row">
+      <label>How much by</label>
+      <input type="date" id="future-date">
+    </div>
+    <button class="btn" onclick="calcFuture()">Calculate</button>
+    <div class="result-box" id="result-box">
+      <div class="big" id="result-big">—</div>
+      <div class="sub" id="result-sub">—</div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <h3>My settings</h3>
+    <div class="field-row">
+      <label>Start date</label>
+      <input type="date" id="s-start">
+    </div>
+    <div class="field-row">
+      <label>Hours per week</label>
+      <input type="number" id="s-hpw" min="1" max="40" step="1">
+    </div>
+    <div class="field-row">
+      <label>Hours per day</label>
+      <input type="number" id="s-hpd" min="1" max="10" step="0.5">
+    </div>
+    <div class="field-row">
+      <label>Used hours (confirmed)</label>
+      <input type="number" id="s-used" min="0" step="0.5">
+    </div>
+    <div class="field-row">
+      <label>Planned hours</label>
+      <input type="number" id="s-plan" min="0" step="0.5">
+    </div>
+    <div class="field-row">
+      <label>BW hrs/month (extra)</label>
+      <input type="number" id="s-bw" min="0" step="0.01">
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Save settings</button>
+    <div class="saved-msg" id="saved-msg">Saved!</div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULTS={start:'2024-11-01',hpw:20,hpd:5,usedHrs:100,planHrs:20,bwMonth:1.33};
+
+function load(){
+  const s=localStorage.getItem('vac_settings');
+  return s?JSON.parse(s):DEFAULTS;
+}
+function save(d){localStorage.setItem('vac_settings',JSON.stringify(d));}
+
+function monthsDiff(a,b){
+  return (b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());
+}
+function accrue(d,cfg){
+  const m=monthsDiff(new Date(cfg.start),d);
+  const wt=(m/12)*(cfg.hpw*4);
+  const bw=m*cfg.bwMonth;
+  return {total:wt+bw, days:(wt+bw)/cfg.hpd};
+}
+
+function render(){
+  const cfg=load();
+  const today=new Date();
+
+  document.getElementById('today-hdr').textContent=
+    'As of '+today.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+  const t=accrue(today,cfg);
+  const availHrs=t.total-cfg.usedHrs;
+  const availDays=(availHrs/cfg.hpd);
+  const afterHrs=availHrs-cfg.planHrs;
+  const afterDays=(afterHrs/cfg.hpd);
+  const usedDays=(cfg.usedHrs/cfg.hpd);
+  const planDays=(cfg.planHrs/cfg.hpd);
+
+  document.getElementById('c-acc-d').textContent=t.days.toFixed(2);
+  document.getElementById('c-acc-h').textContent=t.total.toFixed(2)+' hrs (WT+BW)';
+  document.getElementById('c-used-d').textContent=usedDays.toFixed(0);
+  document.getElementById('c-used-h').textContent=cfg.usedHrs+' hrs · confirmed';
+  document.getElementById('c-avail-d').textContent=availDays.toFixed(2);
+  document.getElementById('c-avail-h').textContent=availHrs.toFixed(2)+' hrs right now';
+  document.getElementById('c-plan-d').textContent=planDays.toFixed(0);
+  document.getElementById('c-plan-h').textContent=cfg.planHrs+' hrs · upcoming';
+
+  const tot=t.total;
+  document.getElementById('seg-used').style.width=((cfg.usedHrs/tot)*100).toFixed(1)+'%';
+  document.getElementById('seg-plan').style.width=((cfg.planHrs/tot)*100).toFixed(1)+'%';
+  document.getElementById('seg-free').style.width=((Math.max(0,afterHrs)/tot)*100).toFixed(1)+'%';
+
+  document.getElementById('remain-text').textContent=
+    afterDays.toFixed(2)+' days / '+afterHrs.toFixed(2)+' hrs';
+
+  document.getElementById('s-start').value=cfg.start;
+  document.getElementById('s-hpw').value=cfg.hpw;
+  document.getElementById('s-hpd').value=cfg.hpd;
+  document.getElementById('s-used').value=cfg.usedHrs;
+  document.getElementById('s-plan').value=cfg.planHrs;
+  document.getElementById('s-bw').value=cfg.bwMonth;
+
+  const def=new Date(2027,2,1);
+  document.getElementById('future-date').value=def.toISOString().slice(0,10);
+}
+
+function calcFuture(){
+  const cfg=load();
+  const v=document.getElementById('future-date').value;
+  if(!v)return;
+  const f=accrue(new Date(v),cfg);
+  const net=f.total-cfg.usedHrs-cfg.planHrs;
+  const box=document.getElementById('result-box');
+  document.getElementById('result-big').textContent=(net/cfg.hpd).toFixed(2)+' days / '+net.toFixed(2)+' hrs';
+  document.getElementById('result-sub').textContent='After all used and planned leave · '+f.total.toFixed(2)+' hrs accrued by that date';
+  box.style.display='block';
+}
+
+function saveSettings(){
+  const cfg={
+    start:document.getElementById('s-start').value,
+    hpw:parseFloat(document.getElementById('s-hpw').value),
+    hpd:parseFloat(document.getElementById('s-hpd').value),
+    usedHrs:parseFloat(document.getElementById('s-used').value),
+    planHrs:parseFloat(document.getElementById('s-plan').value),
+    bwMonth:parseFloat(document.getElementById('s-bw').value),
+  };
+  save(cfg);
+  const msg=document.getElementById('saved-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',2000);
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
